@@ -141,7 +141,9 @@ try {
 			document.documentElement.scrollWidth <= document.documentElement.clientWidth,
 		), 'No horizontal overflow')
 		assert.equal(await page.locator('#paper, a[download], a[href$=".pdf"]').count(), 0)
-		assert.equal(await page.locator('a[href^="/blog"], a[href^="/research"]').count(), 0)
+		// The withdrawn paper stays unlinked; the only blog link is the 2026 post in the Writing list.
+		assert.equal(await page.locator('a[href^="/research"], a[href^="/blog"]:not([href="/blog/2026-a-year-in-ai"])').count(), 0)
+		assert.equal(await page.locator('a[href="/blog/2026-a-year-in-ai"]').count(), 1)
 		assert.equal(await page.locator('button').count(), 0, 'No cookie or scroll controls')
 		assert.equal(await page.evaluate(() => localStorage.length), 0)
 		assert.equal((await context.cookies()).length, 0)

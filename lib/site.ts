@@ -59,6 +59,17 @@ export const projects = [
 	},
 ] as const satisfies readonly { name: string, href: string, description: string, mood: RabbitMood, source?: string }[]
 
+// Written pieces, newest first. Each lives in app/blog/<slug>/page.tsx.
+export const posts = [
+	{
+		path: '/blog/2026-a-year-in-ai',
+		title: '2026: A year in AI, from where I sat',
+		dek: 'Notes on following the field closely and building with it every day.',
+		description: 'How the stack and the models changed in 2026, what mattered about them, and a year counted in tokens.',
+		date: '2026-12-20',
+	},
+] as const
+
 export const legalPages = [
 	{ path: '/imprint', title: 'Impressum' },
 	{ path: '/privacy', title: 'Datenschutz' },

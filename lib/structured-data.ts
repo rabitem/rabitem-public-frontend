@@ -45,6 +45,23 @@ export function siteGraph () {
 	}
 }
 
+// One article, written by the person in the site graph.
+export function postGraph (post: { path: string, title: string, description: string, date: string }) {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		'@id': `${site.url}${post.path}#post`,
+		url: `${site.url}${post.path}`,
+		headline: post.title,
+		description: post.description,
+		datePublished: post.date,
+		inLanguage: 'en',
+		author: { '@id': personId },
+		publisher: { '@id': personId },
+		isPartOf: { '@id': `${site.url}/#website` },
+	}
+}
+
 // JSON for an inline <script>. Escaping "<" keeps any string from closing the script element.
 export function serializeJsonLd (data: unknown) {
 	return JSON.stringify(data).replace(/</g, '\\u003c')

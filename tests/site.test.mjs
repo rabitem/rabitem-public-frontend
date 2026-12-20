@@ -117,7 +117,7 @@ test('robots and sitemap list exactly the public pages', async () => {
 	assert.match(robots, /^Sitemap: https:\/\/rabitem\.de\/sitemap\.xml$/m)
 	const sitemap = await (await get('/sitemap.xml')).text()
 	const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url)
-	assert.deepEqual(urls, [publicUrl, `${publicUrl}/imprint`, `${publicUrl}/privacy`])
+	assert.deepEqual(urls, [publicUrl, `${publicUrl}/blog/2026-a-year-in-ai`, `${publicUrl}/imprint`, `${publicUrl}/privacy`])
 })
 
 for (const [path, title] of [['/imprint', 'Impressum'], ['/privacy', 'Datenschutz']]) {
@@ -148,4 +148,20 @@ test('the withdrawn paper and unknown pages return 404', async () => {
 	const missing = await get('/missing-page')
 	assert.equal(missing.status, 404)
 	assert.match(await missing.text(), /Page not found\./)
+})
+
+test('the year-in-AI post is a canonical article with its figures', async () => {
+	const path = '/blog/2026-a-year-in-ai'
+	const page = await html(path)
+	assert.match(page, /<title>2026: A year in AI, from where I sat \| Felix Huisinga<\/title>/)
+	assert.match(page, /<h1>2026: A year in AI, from where I sat<\/h1>/)
+	assert.deepEqual(link(page, 'canonical').map(l => l.href), [publicUrl + path])
+	assert.equal(meta(page, 'og:type'), 'article')
+	assert.equal(meta(page, 'og:url'), publicUrl + path)
+	const posting = JSON.parse(page.match(/<script type="application\/ld\+json">([^<]*)<\/script>/g)
+		.map(tag => tag.replace(/<[^>]+>/g, '')).find(json => json.includes('BlogPosting')))
+	assert.equal(posting.headline, '2026: A year in AI, from where I sat')
+	for (const figure of ['year_in_tokens.gif', 'tokens_per_model.png']) {
+		assert.equal((await get(`${path}/${figure}`)).status, 200, figure)
+	}
 })
