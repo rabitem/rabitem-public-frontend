@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import ArticleFigure from '@/components/ArticleFigure'
 import JsonLd from '@/components/JsonLd'
-import { posts, site } from '@/lib/site'
+import { company, employer, posts, site } from '@/lib/site'
 import { postGraph } from '@/lib/structured-data'
 
 const post = posts[0]
@@ -57,15 +57,15 @@ export default function Post () {
 
 				<p>{'The year had a plot, even though it didn’t feel like one while I was inside it. In the first months, the question everyone asked was how to get the right knowledge into a model. By autumn it had become what kind of workplace you give an agent. By December it was how many of them you can run at once, and what your own machine can carry. Here is how I’d tell it, in the order I lived it, with our own office assistant as the thread running through it.'}</p>
 
-				<p><strong>{'At the start, the answer was retrieval.'}</strong>{' If you wanted a model to know something about your business, you cut the documents into pieces, turned the pieces into vectors, fetched the five nearest, and pasted them into the prompt. RAG was the default, and a good one. At Rettungshelden, the first-aid course company I run with my co-founder Niklas, our first office assistant remembered conversations in much the same spirit: it ran on an open-source agent runtime and kept its memory as embeddings.'}</p>
+				<p><strong>{'At the start, the answer was retrieval.'}</strong>{' If you wanted a model to know something about your business, you cut the documents into pieces, turned the pieces into vectors, fetched the five nearest, and pasted them into the prompt. RAG was the default, and a good one. At '}<a href={company.url}>{'Rettungshelden'}</a>{', the first-aid course company I run with my co-founder Niklas, our first office assistant remembered conversations in much the same spirit: it ran on an open-source agent runtime and kept its memory as embeddings.'}</p>
 
-				<p><strong>{'Then tools got a plug.'}</strong>{' The Model Context Protocol made it ordinary for a model to reach a calendar, a ticket system or a database through the same kind of door. The question moved from “what should the model know?” to “what should it be able to do?”. Davhaven, my calendar server, came out with an MCP endpoint, and our ticket system has one too.'}</p>
+				<p><strong>{'Then tools got a plug.'}</strong>{' The Model Context Protocol made it ordinary for a model to reach a calendar, a ticket system or a database through the same kind of door. The question moved from “what should the model know?” to “what should it be able to do?”. '}<a href='https://github.com/rabitem/davhaven'>{'Davhaven'}</a>{', my open-source calendar server, came out with an MCP endpoint, and our ticket system has one too.'}</p>
 
 				<p><strong>{'Then agents got a handbook.'}</strong>{' Skills are small folders with a short instruction and sometimes a script, which an agent opens only when the task calls for it. I stopped writing ever longer prompts and started writing small, boring, reusable folders. The repository of our new platform now carries 32 of them, telling an agent how we write tests, how we word a button, how we lay out a table. They are the closest thing I have to onboarding a new colleague every morning.'}</p>
 
 				<p><strong>{'Then the rewrite got cheap.'}</strong>{' For years, replacing a whole stack was the project you put off: too long, too risky, too little to show for it. This year I stopped putting it off. Rettungshelden ran on a Java system that had served us well, and we are moving it to Rust one module at a time while the office keeps working. The repository of the new platform is seven weeks old and has already merged 1,726 pull requests, about 34 a day. Agents read the old code, wrote the new one and checked the two against each other, and the change of language stopped being the hard part. What stayed mine was the question only a person can answer: what do we leave behind?'}</p>
 
-				<p>{'The hard part moved to review. When an agent can write a module in an afternoon, the scarce thing is someone who can say with confidence that it is right, and that someone has a few hours a day, not a few hundred. In a critical environment this is sharper than anywhere else. At my day job in payments at Deutsche Bank a payment has to be right within seconds and explainable afterwards, so faster typing changes much less there than it does elsewhere.'}</p>
+				<p>{'The hard part moved to review. When an agent can write a module in an afternoon, the scarce thing is someone who can say with confidence that it is right, and that someone has a few hours a day, not a few hundred. In a critical environment this is sharper than anywhere else. At my day job in payments at '}<a href={employer.url}>{'Deutsche Bank'}</a>{' a payment has to be right within seconds and explainable afterwards, so faster typing changes much less there than it does elsewhere.'}</p>
 
 				<p>{'I have had countless discussions with colleagues I value highly about exactly this: how do we keep up the pace and keep the quality? I don’t have a final answer. My bet so far is that review has to be built into the work instead of added at the end, and that agent-assisted review and testing matter more than ever. Agents can check every change against the old behaviour, write the tests that pin it down, and hand a person evidence they can read in a minute instead of a diff they have to trust. The people stay in charge of the decision, but the checking can’t stay manual when the writing no longer is. Agents made writing cheap. Making assurance cheap is the open problem, and the one I most want to work on.'}</p>
 
@@ -163,7 +163,7 @@ export default function Post () {
 
 				<h2 id='where-the-principles-go-to-work'>{'Where the principles go to work'}</h2>
 
-				<p>{'I work in two very different places, at Rettungshelden and at Deutsche Bank, and I take the same few principles into both. Most of an agent’s reliability comes from everything around the model: tools shaped like the way people talk, isolation built into the architecture instead of the prompt, and evidence in place of a confirmation click. The standard I try to hold agents to is the one I’d hold myself to: correct every time, able to explain itself afterwards, and stable when everything around it changes.'}</p>
+				<p>{'I work in two very different places, at '}<a href={company.url}>{'Rettungshelden'}</a>{' and at '}<a href={employer.url}>{'Deutsche Bank'}</a>{', and I take the same few principles into both. Most of an agent’s reliability comes from everything around the model: tools shaped like the way people talk, isolation built into the architecture instead of the prompt, and evidence in place of a confirmation click. The standard I try to hold agents to is the one I’d hold myself to: correct every time, able to explain itself afterwards, and stable when everything around it changes.'}</p>
 
 				<p>{'The pace and the stakes differ between the two, the principles don’t. That is probably the best test I know of whether an idea is worth keeping. I’m grateful to the colleagues in both places who hold me to it.'}</p>
 
@@ -174,9 +174,11 @@ export default function Post () {
 					<a href='https://wizardparty.fun'>{'Wizard Party'}</a>
 					{' is an online version of the card game Wizard, played at a 3D table in the browser, with friends or with bots at five difficulty levels. '}
 					<a href='https://github.com/rabitem/davhaven'>{'Davhaven'}</a>
-					{' is a multi-tenant CalDAV server written in Rust, with an MCP endpoint so that agents can read and write calendars. The code stays on '}
-					<a href='https://github.com/rabitem'>{'GitHub'}</a>
-					{'.'}
+					{' is a multi-tenant CalDAV server written in Rust, with an MCP endpoint so that agents can read and write calendars. Both are open source, and the code for '}
+					<a href='https://github.com/rabitem/wizard-party'>{'Wizard Party'}</a>
+					{' and '}
+					<a href='https://github.com/rabitem/davhaven'>{'Davhaven'}</a>
+					{' is on GitHub.'}
 				</p>
 
 				<h2 id='thank-you'>{'Thank you'}</h2>
