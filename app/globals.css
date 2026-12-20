@@ -387,7 +387,7 @@ a:focus-visible, button:focus-visible {
 .post-body li::marker { color: var(--brand); }
 .post-body a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; }
 .post-body a:hover { text-decoration-color: var(--foreground); }
-.post-figure { margin: 2.4em 0; width: min(100vw - 48px, 960px); position: relative; left: 50%; translate: -50% 0; }
+.post-figure { margin: 2.4em 0; }
 .post-figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
 .post-figure figcaption { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .post-footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); }
