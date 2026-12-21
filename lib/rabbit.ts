@@ -32,6 +32,11 @@ export const rabbitTriangles: readonly Triangle[] = [
 	[750, 600, 820, 650, 730, 650, 0.55],
 ]
 
+// Fixed pseudo-random values, so every render scatters the triangles the same way.
+export function seeded (seed: number) {
+	return () => (seed = (seed * 16807) % 2147483647) / 2147483647
+}
+
 export function trianglePath ([x1, y1, x2, y2, x3, y3]: Triangle) {
 	return `M ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} Z`
 }

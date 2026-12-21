@@ -33,58 +33,74 @@ async function scene (page) {
 	})
 }
 
-// Which accessories are showing on the visible rabbit (the scene's or the journey's), read once
-// their transitions have finished.
-async function accessories (page) {
-	await page.waitForTimeout(400)
-	return page.evaluate(() => {
-		// The journey replaces the scene's rabbit while it runs; read only the active rabbit.
-		const active = document.querySelector('.has-journey') ? '.journey' : '.scene-rabbit'
-		return [...document.querySelectorAll(`${active} [data-accessory]`)]
-			.filter(element => getComputedStyle(element).opacity === '1')
-			.map(element => element.dataset.accessory)
-	})
+// Waits until the rabbit wears the accessory for a mood; none is ''. While its paper is still
+// lining up there is no rabbit to dress yet.
+async function wears (page, accessory) {
+	await page.waitForFunction(expected =>
+		document.querySelector('.journey').dataset.accessory === expected, accessory, { timeout: 15000 })
 }
 
-// Watches one full journey loop: which stations it reached, and whether any rabbit, the cards or
-// the carrot ever covered text, a row arrow or a project illustration, or widened the page.
-async function journeyLoop (page) {
-	return page.evaluate(() => new Promise(resolve => {
-		const part = name => document.querySelector(`[data-part='${name}']`)
+// Plays one round of the rabbit's story on a fake clock: which acts it played, whether anything it
+// painted or said ever covered text, an arrow or a project illustration, whether it widened the
+// page, and whether the full stop it kicks around is back in the name at the end.
+async function journeyLoop (viewport) {
+	const context = await browser.newContext({ viewport, reducedMotion: 'no-preference' })
+	const page = await context.newPage()
+	const errors = []
+	page.on('pageerror', error => errors.push(error.message))
+	await page.clock.install()
+	await page.goto(origin)
+	await page.locator('.site-shell.has-journey').waitFor()
+	await page.evaluate(() => {
+		const layer = document.querySelector('.journey')
+		const canvas = layer.querySelector('canvas')
+		const drawing = canvas.getContext('2d')
+		const say = layer.querySelector('.journey-say')
 		const range = document.createRange()
-		const box = element => {
-			if (!element.matches('.project-name, .project-description, .projects h2')) return element.getBoundingClientRect()
+		const boxes = element => {
+			if (element.matches('svg')) return [element.getBoundingClientRect()]
 			range.selectNodeContents(element)
-			return range.getBoundingClientRect()
+			return [...range.getClientRects()]
 		}
 		const hits = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1
+		// The script cuts the text's shape out of every frame; what is left there must be faint.
+		const painted = area => {
+			const origin = canvas.getBoundingClientRect()
+			const density = canvas.width / origin.width
+			const pixels = drawing.getImageData((area.left - origin.left) * density, (area.top - origin.top) * density,
+				Math.max(1, area.width * density), Math.max(1, area.height * density)).data
+			for (let index = 3; index < pixels.length; index += 4) if (pixels[index] > 100) return true
+			return false
+		}
 		const blockers = [...document.querySelectorAll(
-			'.intro-copy > *, .projects h2, .project-name, .project-description, .project-link > svg, .wizard-card-hand, .rettungshelden-mark',
+			'.wordmark, .intro .eyebrow, .about, .social-links a, .projects h2, .writing h2, .project-name, .project-description, .project-link > svg, .post-link > svg, .wizard-card-hand, .rettungshelden-mark, .site-footer > span, .site-footer a',
 		)]
-		const reached = new Set()
-		const overlaps = new Set()
-		let overflow = false
-		const started = performance.now()
+		const report = window.report = { acts: [], overlaps: [], overflow: false }
+		const note = text => { if (!report.overlaps.includes(text)) report.overlaps.push(text) }
 		const timer = setInterval(() => {
-			const fixed = blockers.map(box)
-			const movers = [
-				['rabbit', part('rabbit-body').querySelector('svg')],
-				['friend', part('friend-body').querySelector('svg')],
-				['cards', part('cards').classList.contains('is-dealt') ? part('cards') : null],
-			]
-			for (const [name, element] of movers) {
-				if (element && fixed.some(other => hits(element.getBoundingClientRect(), other))) overlaps.add(name)
+			const act = layer.dataset.act
+			if (act && report.acts.at(-1) !== act) report.acts.push(act)
+			for (const blocker of blockers) {
+				const name = blocker.className.baseVal ?? (blocker.className || blocker.textContent)
+				for (const area of boxes(blocker)) {
+					if (painted(area)) note(`${act} paints on ${name}`)
+					if (say.classList.contains('is-on') && hits(say.getBoundingClientRect(), area)) note(`"${say.textContent}" on ${name}`)
+				}
 			}
-			if (part('carrot').dataset.bites === '3') reached.add('carrot')
-			if (part('friend').classList.contains('is-bandaged')) reached.add('rescue')
-			if (part('cards').classList.contains('is-flipped')) reached.add('cards')
-			if (document.documentElement.scrollWidth > document.documentElement.clientWidth) overflow = true
-			if (performance.now() - started > 14000) {
+			if (document.documentElement.scrollWidth > document.documentElement.clientWidth) report.overflow = true
+			if (report.acts.length > 1 && act === 'lineup') {
+				report.fullStop = document.querySelector('.full-stop').style.opacity === ''
 				clearInterval(timer)
-				resolve({ reached: [...reached].sort(), overlaps: [...overlaps], overflow })
 			}
-		}, 50)
-	}))
+		}, 150)
+	})
+	for (let seconds = 0; seconds < 100; seconds += 5) {
+		await page.clock.runFor(5000)
+		if (await page.evaluate(() => 'fullStop' in window.report)) break
+	}
+	const report = await page.evaluate(() => window.report)
+	await context.close()
+	return { ...report, errors }
 }
 
 // The highest red, green or blue value in a generated image, read through a canvas.
@@ -161,32 +177,35 @@ try {
 		await context.close()
 	}
 
-	// Below 1024 px the journey stays off and the hero scene's own rabbit plays.
-	const tabletContext = await browser.newContext({ viewport: { width: 768, height: 1024 }, reducedMotion: 'no-preference' })
-	const tabletPage = await tabletContext.newPage()
-	await tabletPage.goto(origin)
-	assert.equal(await tabletPage.locator('.site-shell.has-journey').count(), 0, 'No journey on a tablet')
-	assert.equal((await scene(tabletPage)).animation, 'scene-hop', 'The hero rabbit animates on a tablet')
-	await tabletContext.close()
+	// The story plays the stations that are on the screen: all of them in a tall window, only the
+	// hero's in a short one. Below 1024 px the friends meet above the article and skip the cards.
+	const everywhere = ['lineup', 'carrot', 'name', 'circus', 'rescue', 'cards', 'robot', 'football', 'lineup']
+	const rounds = await Promise.all([
+		[{ width: 1440, height: 1200 }, everywhere],
+		[{ width: 1024, height: 1200 }, everywhere],
+		[{ width: 768, height: 1200 }, everywhere.filter(act => act !== 'cards')],
+		[{ width: 390, height: 1200 }, everywhere.filter(act => act !== 'cards')],
+		[{ width: 320, height: 568 }, ['lineup', 'carrot', 'name', 'circus', 'football', 'lineup']],
+	].map(async ([viewport, acts]) => ({ width: viewport.width, acts, played: await journeyLoop(viewport) })))
+	assert.deepEqual(
+		rounds.map(({ width, played }) => ({ width, ...played })),
+		rounds.map(({ width, acts }) => ({ width, acts, overlaps: [], overflow: false, fullStop: true, errors: [] })),
+		'One round of the story at every width',
+	)
 
 	const motionContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' })
 	const motionPage = await motionContext.newPage()
 	await motionPage.goto(origin)
 	await motionPage.locator('.site-shell.has-journey').waitFor()
-	assert.deepEqual(await journeyLoop(motionPage), {
-		reached: ['cards', 'carrot', 'rescue'],
-		overlaps: [],
-		overflow: false,
-	}, 'One journey loop visits every station without covering text or widening the page')
-	assert.deepEqual(await accessories(motionPage), [], 'No accessory before any interaction')
+	await wears(motionPage, '')
 	const reactions = [
 		[motionPage.locator('.about').getByRole('link', { name: 'Rettungshelden' }), 'medic'],
 		[motionPage.getByRole('link', { name: /GitHub/ }), 'hello'],
-		[motionPage.getByRole('link', { name: /Wizard Party/ }), 'hat'],
+		[motionPage.getByRole('link', { name: /Wizard Party/ }), 'wizard'],
 	]
 	for (const [link, accessory] of reactions) {
 		await link.hover()
-		assert.deepEqual(await accessories(motionPage), [accessory], accessory + ' shows on hover')
+		await wears(motionPage, accessory)
 	}
 	await motionPage.mouse.move(0, 0)
 	// Keyboard users get the same reactions; :focus-visible needs real Tab presses, not focus().
@@ -194,7 +213,7 @@ try {
 		for (let presses = 0; presses < 12 && !await link.evaluate(element => element === document.activeElement); presses++) {
 			await motionPage.keyboard.press('Tab')
 		}
-		assert.deepEqual(await accessories(motionPage), [accessory], accessory + ' shows on keyboard focus')
+		await wears(motionPage, accessory)
 	}
 	// Generated images can render the logo in the background colour; check it is actually visible.
 	for (const icon of ['/icon/512', '/apple-icon']) {
@@ -208,6 +227,8 @@ try {
 	await page.goto(origin)
 	assert.ok(await page.getByRole('link', { name: 'GitHub' }).isVisible(),
 		'Core page works without JavaScript')
+	assert.equal(await page.locator('.scene-rabbit').evaluate(element => getComputedStyle(element).animationName),
+		'scene-hop', 'The hero scene plays its own rabbit without JavaScript')
 	for (const [route, title] of [['imprint', 'Impressum'], ['privacy', 'Datenschutz']]) {
 		await page.goto(origin + '/' + route)
 		assert.ok(await page.getByRole('heading', { name: title, exact: true }).isVisible())
