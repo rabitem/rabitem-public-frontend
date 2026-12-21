@@ -49,10 +49,10 @@ npm run test:site
   visible links with 44 px touch targets, visible keyboard focus, no client errors, no cookies
   and no browser storage
 - the hero rabbit: at rest with reduced motion, inside the viewport and clear of the hero text
-  at every width, and animated at 768 px without reduced motion
-- the rabbit journey at 1280 px: one full loop reaches the carrot, the rescue and the card game,
-  and no rabbit, card or carrot ever covers text, a row arrow or a project illustration, or
-  widens the page
+  at every width, and animated without JavaScript
+- the 3D rabbit's story at 1440, 1024, 768, 390 and 320 px, on a fake clock: one round plays the
+  expected acts in order, never paints or speaks over text, a row arrow or a project illustration,
+  does not widen the page, and puts the full stop back into the name
 - the matching accessory, and only that one, on hovering or tabbing to the Rettungshelden,
   GitHub and Wizard Party links
 - that the generated icons show a light logo, not one in the background colour

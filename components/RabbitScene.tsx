@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { rabbitFeet, rabbitTriangles, trianglePath } from '@/lib/rabbit'
+import { rabbitFeet, rabbitTriangles, seeded, trianglePath } from '@/lib/rabbit'
 import RettungsheldenLogo from './RettungsheldenLogo'
 
 // The hero's animated background: the rabbit hops in, eats the carrot, puffs up and pops into its
@@ -15,11 +15,7 @@ const rabbitX = 880
 const carrotX = 815
 const rabbitScale = 0.16
 
-// Fixed pseudo-random values, so server and client render the same markup.
-function seeded (seed: number) {
-	return () => (seed = (seed * 16807) % 2147483647) / 2147483647
-}
-
+// Seeded, so server and client render the same markup.
 const random = seeded(7)
 const shards = rabbitTriangles.map(triangle => {
 	const centerX = (triangle[0] + triangle[2] + triangle[4]) / 3

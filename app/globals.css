@@ -26,7 +26,7 @@ a:focus-visible, button:focus-visible {
 	outline: 2px solid var(--foreground);
 	outline-offset: 6px;
 }
-.site-shell { position: relative; width: min(100% - 112px, 1000px); margin-inline: auto; }
+.site-shell { position: relative; isolation: isolate; width: min(100% - 112px, 1000px); margin-inline: auto; }
 .site-header, .site-footer, .site-footer nav, .social-links {
 	display: flex;
 	align-items: center;
@@ -47,7 +47,7 @@ a:focus-visible, button:focus-visible {
    except the top 22 %, which only holds stars and may sit behind the text. On wide screens the
    scene instead sits beside the text. */
 .intro {
-	--scene-height: clamp(170px, 34vw, 300px);
+	--scene-height: clamp(230px, 34vw, 300px);
 	position: relative;
 	padding-block: 52px calc(var(--scene-height) * .78);
 }
@@ -62,7 +62,9 @@ a:focus-visible, button:focus-visible {
 	letter-spacing: -.075em;
 	line-height: .95;
 }
-.intro h1 span { color: var(--muted); }
+.intro h1 .word:first-child { display: block; }
+.intro h1 .letter { position: relative; }
+.intro h1 .full-stop { color: var(--muted); }
 .about { max-width: 46ch; font-size: 16px; line-height: 1.85; color: var(--muted); }
 .about a { color: var(--foreground); text-decoration: underline; text-decoration-color: #66685f; }
 .about a:hover { text-decoration-color: var(--foreground); }
@@ -119,100 +121,28 @@ a:focus-visible, button:focus-visible {
 	transition: opacity .2s ease-out, transform .3s cubic-bezier(.3, 1.6, .5, 1);
 }
 .scene-say { fill: var(--foreground); font-family: var(--font-jetbrains), monospace; font-size: 110px; font-weight: 600; }
-.site-shell:has([data-rabbit-mood='wizard']:is(:hover, :focus-visible)) :is(.scene-hat, .journey-hat),
-.site-shell:has([data-rabbit-mood='medic']:is(:hover, :focus-visible)) :is(.scene-medic, .journey-medic),
-.site-shell:has([data-rabbit-mood='hello']:is(:hover, :focus-visible)) :is(.scene-say-hello, .journey-hello),
+.site-shell:has([data-rabbit-mood='wizard']:is(:hover, :focus-visible)) .scene-hat,
+.site-shell:has([data-rabbit-mood='medic']:is(:hover, :focus-visible)) .scene-medic,
+.site-shell:has([data-rabbit-mood='hello']:is(:hover, :focus-visible)) .scene-say-hello,
 .scene-rabbit:hover .scene-say-hey {
 	opacity: 1;
 	transform: none;
 }
 
-/* Rabbit journey (components/RabbitJourney.tsx). The script switches it on with .has-journey on
-   wide screens without reduced motion; it then replaces the scene's own rabbit, carrot and words.
-   Each prop is placed by its origin: the feet for the rabbits, the bottom centre for the rest. */
-/* The script stretches the layer to the window's full width (left and width), so the rabbits can
-   hop in from the window edge; clip keeps them from adding a scrollbar. */
-.journey { position: absolute; inset: 0; z-index: 2; display: none; overflow: clip; pointer-events: none; }
+/* Rabbit journey (components/RabbitJourney.tsx): a canvas as wide as the window behind the page's
+   text. The script sizes it and switches it on with .has-journey unless reduced motion is set; it
+   then replaces the scene's own rabbit, carrot and words. */
+.journey { position: absolute; top: 0; z-index: -1; display: none; overflow: clip; pointer-events: none; }
 .has-journey .journey { display: block; }
 .has-journey :is(.scene-rabbit, .scene-carrot-drop, .scene-words) { display: none; }
-.journey { --rabbit: clamp(72px, 7vw, 100px); --friend: calc(var(--rabbit) * .75); }
-.journey > * { position: absolute; left: 0; top: 0; }
-.journey-rabbit {
-	width: calc(var(--rabbit) * .96); height: var(--rabbit);
-	margin: calc(var(--rabbit) * -1) 0 0 calc(var(--rabbit) * -.48);
-	color: var(--foreground);
+.journey canvas { display: block; width: 100%; height: 100%; }
+.journey-say {
+	position: absolute; left: 0; top: 0;
+	font-family: var(--font-jetbrains), monospace; font-weight: 600; line-height: 1.2; white-space: nowrap;
+	color: var(--foreground); opacity: 0; transition: opacity .15s;
+	text-shadow: 0 0 3px var(--background), 0 0 3px var(--background), 0 0 5px var(--background), 0 0 8px var(--background);
 }
-.journey-friend {
-	width: calc(var(--friend) * .96); height: var(--friend);
-	margin: calc(var(--friend) * -1) 0 0 calc(var(--friend) * -.48);
-	color: var(--muted);
-}
-.journey-body {
-	position: relative;
-	width: 100%;
-	height: 100%;
-	transform: scaleX(var(--facing, 1));
-	transform-origin: 50% 100%;
-	transition: rotate .4s ease-out, translate .4s ease-out;
-}
-.journey-body > svg:first-child { display: block; width: 100%; height: 100%; }
-/* Lying on its side: rotated about the feet, then lifted by half its width onto the line. */
-.journey-friend.is-hurt .journey-body { rotate: -90deg; translate: 0 calc(var(--friend) * -.48); }
-.journey-bandage {
-	position: absolute; left: 30%; top: 42%; width: 34%; height: 9%;
-	border-radius: 2px; background: var(--foreground); rotate: -20deg;
-	opacity: 0; transition: opacity .3s;
-}
-.journey-friend.is-bandaged .journey-bandage { opacity: 1; }
-.journey-say, .journey-hello {
-	position: absolute; bottom: 104%; left: 50%; translate: -50% 6px;
-	font-family: var(--font-jetbrains), monospace; font-size: 13px; font-weight: 600; white-space: nowrap;
-	color: var(--foreground); opacity: 0; transition: opacity .15s, translate .2s ease-out;
-}
-.journey-say.is-on { opacity: 1; translate: -50% 0; }
-.journey-accessory { position: absolute; opacity: 0; transition: opacity .2s ease-out, translate .3s cubic-bezier(.3, 1.6, .5, 1); translate: 0 -12px; }
-.journey-hat { left: 4%; top: -5%; width: 37%; height: 48%; }
-.journey-medic { left: 14%; top: -46%; width: 40%; }
-.journey-medic svg { display: block; width: 100%; height: auto; }
-.journey-hello { translate: -50% 0; }
-.journey-heart { margin: -20px 0 0 -7px; color: #e8607a; font-size: 18px; opacity: 0; }
-.journey-heart.is-on { animation: journey-float 1.4s ease-out forwards; }
-.journey-carrot { width: 26px; height: 81px; margin: -78px 0 0 -13px; }
-.journey-carrot svg { display: block; width: 100%; height: 100%; transform-origin: 50% 96%; transition: scale .12s; }
-.journey-carrot-leaves { fill: #5fbf4a; stroke: var(--background); stroke-width: 1.5; }
-.journey-carrot-root { fill: #ff8a2a; stroke: var(--background); stroke-width: 2; }
-.journey-carrot[data-bites='1'] svg { scale: 1 .66; }
-.journey-carrot[data-bites='2'] svg { scale: 1 .33; }
-.journey-carrot[data-bites='3'] svg { scale: 1 0; }
-.journey-carrot:not([data-bites='0']) .journey-carrot-leaves { opacity: 0; }
-.journey-carrot.is-dropping svg { animation: journey-drop .8s ease-in both; }
-.journey-cards { width: 80px; height: 46px; margin: -46px 0 0 -40px; }
-.journey-cards span {
-	position: absolute; bottom: 0; left: 27px; width: 26px; height: 38px;
-	border: 1.5px solid #c9a24a; border-radius: 4px; background: #183c30;
-	transform-origin: 50% 100%; opacity: 0; scale: .6; transition: opacity .3s, scale .3s, rotate .4s, translate .4s;
-	display: grid; place-items: center; font-weight: 700; font-size: 15px; color: transparent;
-}
-.journey-cards.is-dealt span { opacity: 1; scale: 1; }
-.journey-cards.is-dealt span:nth-child(1) { rotate: -16deg; translate: -16px 0; }
-.journey-cards.is-dealt span:nth-child(3) { rotate: 16deg; translate: 16px 0; }
-.journey-cards.is-flipped .journey-wizard-card { background: var(--foreground); color: #5b3fc4; animation: journey-flip .5s ease-out; }
-
-@keyframes journey-float {
-	0% { opacity: 0; translate: 0 0; }
-	20% { opacity: 1; }
-	100% { opacity: 0; translate: 0 -46px; }
-}
-@keyframes journey-drop {
-	0% { translate: 0 -320px; }
-	70% { translate: 0 0; }
-	85% { translate: 0 -14px; }
-	100% { translate: 0 0; }
-}
-@keyframes journey-flip {
-	from { transform: rotateY(90deg); }
-	to { transform: none; }
-}
+.journey-say.is-on { opacity: 1; }
 .site-shell:has([data-rabbit-mood='hello']:is(:hover, :focus-visible)) .scene-ears,
 .scene-rabbit:hover .scene-ears {
 	animation: scene-ear-wiggle .5s ease-in-out 2;

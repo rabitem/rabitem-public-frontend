@@ -12,12 +12,17 @@ and commands, and [docs/checks.md](docs/checks.md) for CI and tests.
   the site static: no analytics, cookies, browser storage or client-side data fetching. The
   privacy page states this, so a change here also needs a change there.
 - Two rabbits, one at a time. `RabbitScene` is CSS only and is what visitors get without
-  JavaScript, below 1024 px or with reduced motion; keep its resting frame meaningful. On wider
-  screens `RabbitJourney` replaces it and tours the page: carrot in the hero, a rescue on the
-  Rettungshelden row, cards on the Wizard Party row. Its stops come from the rendered rows, so a
-  layout change there needs a look at the journey and its browser QA check.
-- Links reach both rabbits through `data-rabbit-mood` and `:has()`. The rabbit's shape lives in
-  `lib/rabbit.ts`.
+  JavaScript or with reduced motion; keep its resting frame meaningful. Otherwise `RabbitJourney`
+  replaces it with a 3D paper rabbit on a canvas behind the whole page, which plays a story across
+  the name, the project rows, the article and the footer. Its places come from the rendered page,
+  so a layout change needs a look at the story and its browser QA check.
+- The story may cross text but never hide it: `lib/theatre.ts` cuts the shape of all text and
+  artwork out of every frame. New text on the homepage has to be added to its list. Stations that
+  are off the screen are skipped, and the full stop of the name must always come back.
+- The 3D has no library: `lib/stage.ts` lights, sorts and paints flat faces, `lib/models.ts` holds
+  the models. Seen exactly from the front, the 3D rabbit must stay the logo.
+- Links reach the CSS rabbit through `data-rabbit-mood` and `:has()`, and the 3D one through the
+  same attribute, read on every frame. The logo's triangles live in `lib/rabbit.ts`.
 - Icons and share images are rendered by `next/og` from `components/RabbitLogo.tsx`. In those
   templates, set the logo colour with the parent's CSS `color`; the SVG `color` attribute is
   ignored there.

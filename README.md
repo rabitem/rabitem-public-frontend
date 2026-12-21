@@ -42,6 +42,10 @@ component is the rabbit journey below.
 | `app/` | Routes only: the homepage, the legal pages, metadata, icons, share images, sitemap, robots and manifest |
 | `components/` | The page sections, the rabbit logo, and the share image and app icon rendered by `next/og` |
 | [`lib/rabbit.ts`](lib/rabbit.ts) | The rabbit's triangles, shared by the logo, the icons, the share image and the hero animation |
+| [`lib/models.ts`](lib/models.ts) | The 3D paper models: the rabbit with a body, the carrot, the cards and the other props |
+| [`lib/story.ts`](lib/story.ts) | The rabbit's story, scene by scene |
+| [`lib/theatre.ts`](lib/theatre.ts) | What the story plays with: the places on the page, the cast, their moves and the frame loop |
+| [`lib/stage.ts`](lib/stage.ts) | The small 3D engine behind them: perspective, light, shadows and painting on a canvas |
 | `next.config.ts` | Permanent redirects for retired URLs |
 | `tests/` | HTTP tests for a running build |
 
@@ -52,12 +56,16 @@ The rabbit comes in two versions:
 
 - [`components/RabbitScene.tsx`](components/RabbitScene.tsx) is an inline SVG in the hero,
   animated with CSS only: it hops in, eats a carrot, pops into its triangles and starts over.
-  Visitors get this one without JavaScript, below 1024 px, or with reduced motion (then it sits
-  still beside its carrot).
-- [`components/RabbitJourney.tsx`](components/RabbitJourney.tsx) takes over on wider screens. It
-  measures the page and tours it: it eats the carrot in the hero, jumps down to the Rettungshelden
-  row to bandage an injured friend, and plays a round of Wizard with that friend on the Wizard
-  Party row, always beside the text, never on it.
+  Visitors get this one without JavaScript or with reduced motion (then it sits still beside its
+  carrot).
+- [`components/RabbitJourney.tsx`](components/RabbitJourney.tsx) takes over everywhere else, in 3D
+  and without a 3D library. Loose paper triangles line up into the logo, which turns out to have a
+  body and eats a carrot. It then hops along the letters of the name, stamps the full stop loose,
+  rides it like a circus ball and loses it. The ball knocks out a friend on the Rettungshelden
+  row, who gets first aid, loses a round of Wizard, meets a very confident robot at the article on
+  AI, and lets in the penalty kick that puts the full stop back. Scenes that are off the screen
+  are skipped, and below 1024 px the friends meet above the article and leave out the card game.
+  Text stays readable throughout: its shape is cut out of every frame.
 
 Links carry a `data-rabbit-mood` attribute, and hovering or focusing one dresses either rabbit up:
 a wizard hat for Wizard Party, the Rettungshelden logo for Rettungshelden, a greeting for the
