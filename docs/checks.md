@@ -73,7 +73,7 @@ Vercel deploys every pull request as a preview and every merge into `main` to pr
 base image every Monday at 07:00 Berlin time. Minor and patch updates are grouped.
 
 [`dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml) merges minor and
-patch updates once CI has passed for the same commit. It uses `pull_request_target`, so it only
-runs for pull requests opened by Dependabot from this repository, and it only checks out the
-merge script from `main`, never code from the pull request. Major updates wait for manual
-review.
+patch updates once CI has passed for the same commit. It only runs for pull requests opened by
+Dependabot from this repository, and it only checks out the merge script from `main`, never code
+from the pull request. It uses `pull_request`, because GitHub blocks `pull_request_target` on
+public repositories by default. Major updates wait for manual review.

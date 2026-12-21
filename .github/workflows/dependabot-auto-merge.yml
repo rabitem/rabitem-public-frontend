@@ -1,7 +1,9 @@
 name: Dependabot auto-merge
 
+# GitHub blocks pull_request_target on public repositories by default. pull_request is enough here:
+# the job's permissions below also apply to pull requests opened by Dependabot.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
 
 permissions: {}
@@ -26,7 +28,7 @@ jobs:
       - name: Read verified Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-      # This privileged workflow only checks out trusted default-branch code.
+      # This job can write, so it only checks out trusted default-branch code.
       # PR code is installed and built by the separate, read-only CI workflow.
       - name: Check out trusted automation
         if: >-
